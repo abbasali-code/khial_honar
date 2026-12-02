@@ -2857,9 +2857,7 @@ if (matchMedia("(hover:hover)").matches && !matchMedia("(prefers-reduced-motion:
   let order=0;
   const observer=new IntersectionObserver(entries=>{
     entries.forEach(entry=>{
-      if(!entry.isIntersecting)return;
-      entry.target.classList.add('is-revealed');
-      observer.unobserve(entry.target);
+      entry.target.classList.toggle('is-revealed',entry.isIntersecting);
     });
   },{threshold:.12,rootMargin:'0px 0px -32px 0px'});
   function prepare(root=document){
