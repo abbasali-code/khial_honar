@@ -13,7 +13,7 @@ function response(body: unknown, status = 200, origin = "") {
       "Cache-Control": "no-store",
       "Access-Control-Allow-Origin": origin,
       "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "content-type",
+      "Access-Control-Allow-Headers": "authorization, apikey, content-type",
       "Vary": "Origin",
     },
   });
@@ -105,9 +105,11 @@ Deno.serve(async (req: Request) => {
   if (city.length > 80 || message.length > 1000) return response({ error: "بعضی از فیلدها بیش از حد طولانی هستند." }, 400, origin);
   if (sampleWorkUrls.length < 3 || sampleWorkUrls.length > 6 || sampleWorkUrls.some((url) => !/^https?:\/\//i.test(url) || url.length > 500) || new Set(sampleWorkUrls).size !== sampleWorkUrls.length) return response({ error: "ارسال حداقل سه لینک معتبر و متفاوت برای نمونه‌کار الزامی است." }, 400, origin);
 
+  // This function has already validated the payload and applied rate limiting.
+  // Use the server-only service role so public RLS insert policies cannot block valid applications.
   const dbResponse = await fetch(`${projectUrl}/rest/v1/academy_applications`, {
     method: "POST",
-    headers: { "apikey": anonKey, "Authorization": `Bearer ${anonKey}`, "Content-Type": "application/json", "Prefer": "return=minimal" },
+    headers: { ...adminHeaders, "Prefer": "return=minimal" },
     body: JSON.stringify({
       full_name: fullName, email, display_name: displayName, avatar_url: avatarUrl || null,
       avatar_emoji: avatarEmoji || "🎨", phone, rubika_id: rubikaId, age,
