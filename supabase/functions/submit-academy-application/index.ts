@@ -45,9 +45,8 @@ Deno.serve(async (req: Request) => {
   if (typeof data.website === "string" && data.website.trim() !== "") return response({ ok: true }, 200, origin);
 
   const projectUrl = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!projectUrl || !anonKey || !serviceKey) {
+  if (!projectUrl || !serviceKey) {
     return response({ error: "سرویس ثبت درخواست فعلاً در دسترس نیست." }, 503, origin);
   }
 
