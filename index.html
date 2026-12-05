@@ -1131,7 +1131,7 @@ body.mobile-nav-open{overflow:hidden;overscroll-behavior:none}\nhtml.scroll-reve
 <p id="heroText">طراحی لوگو، لوگوتایپ و تایپوگرافی. هر پروژه از یک ایده ساده شروع می‌شود و با حروف، رنگ و فرم به تصویر می‌رسد.</p>
 <div class="actions">
 <a class="btn" href="#works">دیدن نمونه‌کارها</a>
-<a class="btn ghost" href="#contact">سفارش طراحی</a>
+<a class="btn ghost" href="./orders.html">سفارش طراحی</a>
 </div>
 </div>
 </div>
@@ -1151,7 +1151,7 @@ body.mobile-nav-open{overflow:hidden;overscroll-behavior:none}\nhtml.scroll-reve
 <div class="cta">
 <div class="container cta-in">
 <h2>پروژه‌ی بعدی‌تان را شروع کنیم</h2>
-<a class="btn" href="#contact">درخواست طراحی</a>
+<a class="btn" href="./orders.html">درخواست طراحی</a>
 </div>
 </div>
 </section>
@@ -1871,6 +1871,9 @@ function renderMenu() {
   add("روند کار", "process");
   add("درباره", "about");
   add("تماس", "contact");
+  const orderLink = el("a", "order-nav-link", "ثبت سفارش و پیگیری");
+  orderLink.href = "./orders.html";
+  menu.appendChild(orderLink);
   if (isAdmin()) { add("مدیریت", "admin"); add("خروج", null, logout); }
   else add("مدیریت", "login");
   markActive();
