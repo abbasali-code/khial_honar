@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fa-IR" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#EEE9FF">
+  <meta name="description" content="ثبت سفارش طراحی، دریافت تخمین قیمت، گفتگو با طراح و پیگیری پروژه در استودیو خیال هنر.">
+  <link rel="canonical" href="https://abbasali-code.github.io/khial_honar/orders.html">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./orders.css?v=1.0">
+  <title>ثبت سفارش و پیگیری پروژه | خیال هنر</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html#top" aria-label="بازگشت به سایت خیال هنر">
+      <span class="brand-mark">خ</span>
+      <span>خیال <b>هنر</b><small>استودیو خلاقیت و طراحی</small></span>
+    </a>
+    <nav class="top-links" aria-label="منوی سفارش">
+      <a href="./index.html#works">نمونه‌کارها</a>
+      <a href="#new-order">ثبت سفارش</a>
+      <a href="#tracking">پیگیری سفارش</a>
+      <a href="#workspace">گفتگو و فایل‌ها</a>
+    </nav>
+    <a class="back-link" href="./index.html">بازگشت به سایت <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main class="shell">
+    <section class="intro">
+      <div class="intro-copy">
+        <p class="eyebrow"><span></span> KHIAL HONAR · DESIGN STUDIO</p>
+        <h1>ایده‌ات را به<br><em>یک اثر ماندگار</em> تبدیل کن.</h1>
+        <p>از ثبت سفارش تا گفتگو، ارسال مرجع، دریافت پیش‌نمایش و تحویل فایل نهایی؛ همه‌چیز در یک فضای اختصاصی و امن.</p>
+        <div class="intro-points">
+          <span><i>01</i> تخمین شفاف هزینه</span>
+          <span><i>02</i> گفتگوی مستقیم داخل سایت</span>
+          <span><i>03</i> تحویل امن فایل‌ها</span>
+        </div>
+      </div>
+      <div class="intro-art" aria-hidden="true">
+        <div class="art-orbit orbit-one"></div>
+        <div class="art-orbit orbit-two"></div>
+        <div class="art-card art-card-back"><span>KH</span><small>CREATIVE STUDIO</small></div>
+        <div class="art-card art-card-front"><b>خ</b><span>خیال هنر</span><small>DESIGN WITH MEANING</small></div>
+        <div class="art-dot dot-one"></div><div class="art-dot dot-two"></div>
+      </div>
+    </section>
+
+    <div class="quick-nav">
+      <a href="#new-order" class="quick active">ثبت سفارش <span>←</span></a>
+      <a href="#tracking" class="quick">پیگیری <span>←</span></a>
+      <a href="#workspace" class="quick">گفتگو و تحویل <span>←</span></a>
+    </div>
+
+    <section class="section" id="new-order">
+      <div class="section-heading">
+        <div><p class="eyebrow">01 / START A PROJECT</p><h2>شروع یک همکاری تازه</h2><p>جزئیات ایده‌ات را بنویس تا سفارش دقیق‌تری دریافت کنی.</p></div>
+        <span class="heading-mark">01</span>
+      </div>
+      <div class="order-layout">
+        <form id="orderForm" class="panel form-panel">
+          <div class="form-grid">
+            <label class="field"><span>نام و نام خانوادگی <b>*</b></span><input name="customer_name" required minlength="3" maxlength="120" placeholder="مثلاً علی رضایی" autocomplete="name"></label>
+            <label class="field"><span>راه ارتباطی <b>*</b></span><input name="contact" required maxlength="160" placeholder="شماره تماس، ایمیل یا شناسه پیام‌رسان"></label>
+            <label class="field"><span>نوع سفارش <b>*</b></span><select name="service_type" id="serviceType" required></select></label>
+            <label class="field"><span>نام برند یا کسب‌وکار <b>*</b></span><input name="brand_name" required minlength="2" maxlength="120" placeholder="نام برند شما"></label>
+            <label class="field field-wide"><span>توضیحات کامل ایده <b>*</b></span><textarea name="idea" required minlength="20" maxlength="5000" rows="5" placeholder="درباره کسب‌وکار، مخاطبان، مفهوم موردنظر و چیزی که می‌خواهی در طراحی دیده شود توضیح بده..."></textarea><small>حداقل ۲۰ نویسه؛ هرچه دقیق‌تر توضیح بدهی، نتیجه بهتر خواهد بود.</small></label>
+            <label class="field"><span>سبک طراحی موردعلاقه</span><select name="preferred_style"><option value="">هنوز مطمئن نیستم</option><option>مینیمال و ساده</option><option>مدرن و هندسی</option><option>کلاسیک و رسمی</option><option>لوکس و ظریف</option><option>فانتزی و خلاقانه</option><option>تایپوگرافیک و دست‌نویس</option><option>ترکیبی / اختصاصی</option></select></label>
+            <label class="field"><span>رنگ‌های پیشنهادی</span><input name="suggested_colors" maxlength="180" placeholder="مثلاً سرمه‌ای، طلایی و سفید"></label>
+            <label class="field"><span>بودجه تقریبی</span><select name="budget"><option value="">ترجیح می‌دهم بعداً مشخص شود</option><option>کمتر از ۱ میلیون تومان</option><option>۱ تا ۲ میلیون تومان</option><option>۲ تا ۴ میلیون تومان</option><option>۴ تا ۷ میلیون تومان</option><option>۷ تا ۱۲ میلیون تومان</option><option>بیشتر از ۱۲ میلیون تومان</option></select></label>
+            <label class="field"><span>زمان موردنیاز برای تحویل (روز) <b>*</b></span><input name="deadline_days" type="number" min="1" max="365" value="7" required></label>
+          </div>
+
+          <div class="choice-block">
+            <div class="choice-title"><span>میزان پیچیدگی طراحی</span><small>روی تخمین هزینه تأثیر می‌گذارد.</small></div>
+            <div class="choice-cards">
+              <label class="choice-card"><input type="radio" name="complexity" value="simple"><span><b>ساده</b><small>فرم‌های مینیمال و جزئیات محدود</small></span></label>
+              <label class="choice-card selected"><input type="radio" name="complexity" value="medium" checked><span><b>متوسط</b><small>ترکیب متعادل ایده و جزئیات</small></span></label>
+              <label class="choice-card"><input type="radio" name="complexity" value="complex"><span><b>پیچیده</b><small>جزئیات زیاد و اجرای اختصاصی</small></span></label>
+            </div>
+          </div>
+
+          <div class="form-grid compact-grid">
+            <label class="field"><span>تعداد طرح‌های اولیه</span><select name="concepts" id="concepts"><option value="1">۱ طرح</option><option value="2">۲ طرح</option><option value="3">۳ طرح</option><option value="4">۴ طرح</option><option value="5">۵ طرح</option></select></label>
+            <div class="field"><span>امکانات اضافی</span><div class="checks" id="extraChoices"></div></div>
+          </div>
+
+          <div class="upload-box">
+            <div class="upload-icon">↥</div>
+            <div><b>تصاویر و فایل‌های مرجع</b><p>نمونه‌های الهام‌بخش، طرح دستی یا فایل موردنیاز را بعد از ثبت سفارش در فضای گفتگو ارسال کن.</p><small>تصویر، PDF، ZIP و اسناد اداری · حداکثر ۴۰ مگابایت برای هر فایل</small></div>
+            <label class="file-button">انتخاب فایل<input id="referenceFiles" type="file" multiple accept="image/*,.pdf,.zip,.ai,.eps,.psd,.svg,.doc,.docx,.ppt,.pptx,.xls,.xlsx"></label>
+          </div>
+          <div id="referenceList" class="selected-files" aria-live="polite"></div>
+
+          <div class="form-footer">
+            <p>با ثبت سفارش، یک کد پیگیری و کلید خصوصی گفتگو دریافت می‌کنی. آن‌ها را در جای امن نگه دار.</p>
+            <button type="submit" class="primary-button" id="submitOrder">ثبت سفارش و ایجاد فضای پروژه <span>←</span></button>
+          </div>
+          <div id="formNotice" class="notice" role="status" hidden></div>
+        </form>
+
+        <aside class="panel estimate-panel">
+          <p class="eyebrow">SMART ESTIMATE</p>
+          <h3>تخمین هوشمند هزینه</h3>
+          <p class="muted">با تغییر گزینه‌ها، برآورد هزینه به‌روزرسانی می‌شود.</p>
+          <div class="estimate-value"><strong id="estimateMin">—</strong><span>تا</span><strong id="estimateMax">—</strong></div>
+          <small class="estimate-unit">تومان</small>
+          <div class="estimate-line"></div>
+          <div class="estimate-detail"><span>نوع خدمت</span><b id="estimateService">در حال بارگذاری…</b></div>
+          <div class="estimate-detail"><span>تعداد طرح</span><b id="estimateConcepts">۱ طرح</b></div>
+          <div class="estimate-detail"><span>پیچیدگی</span><b id="estimateComplexity">متوسط</b></div>
+          <div class="estimate-note"><b>نکته مهم</b><p>این مبلغ صرفاً تخمینی است. قیمت نهایی و زمان تحویل پس از بررسی جزئیات سفارش توسط مدیریت خیال هنر اعلام و در همین فضای پروژه ثبت می‌شود.</p></div>
+          <div class="secure-note"><span>✓</span> فایل‌ها و گفتگو در فضای خصوصی سفارش ذخیره می‌شوند.</div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="tracking">
+      <div class="section-heading">
+        <div><p class="eyebrow">02 / TRACK YOUR PROJECT</p><h2>پیگیری وضعیت سفارش</h2><p>کد پیگیری را وارد کن تا آخرین مرحله پروژه را ببینی.</p></div>
+        <span class="heading-mark">02</span>
+      </div>
+      <div class="panel tracking-panel">
+        <form id="trackForm" class="track-form">
+          <label class="field"><span>کد پیگیری اختصاصی</span><input id="trackCode" dir="ltr" placeholder="KH-0123456789ABCDEF" autocomplete="off" required></label>
+          <button type="submit" class="primary-button">نمایش وضعیت <span>←</span></button>
+        </form>
+        <div id="trackResult" class="track-result" hidden></div>
+        <div id="trackNotice" class="notice" role="status" hidden></div>
+      </div>
+    </section>
+
+    <section class="section" id="workspace">
+      <div class="section-heading">
+        <div><p class="eyebrow">03 / PRIVATE WORKSPACE</p><h2>گفتگو و تحویل پروژه</h2><p>با کد پیگیری و کلید خصوصی وارد فضای اختصاصی سفارش شو.</p></div>
+        <span class="heading-mark">03</span>
+      </div>
+      <div class="panel access-panel" id="accessPanel">
+        <form id="accessForm" class="track-form">
+          <label class="field"><span>کد پیگیری</span><input id="accessCode" dir="ltr" placeholder="KH-0123456789ABCDEF" required></label>
+          <label class="field"><span>کلید خصوصی گفتگو</span><input id="accessKey" type="password" dir="ltr" placeholder="کلید ۶۴ کاراکتری که هنگام ثبت سفارش دریافت کردی" required></label>
+          <button type="submit" class="primary-button">ورود به فضای پروژه <span>←</span></button>
+        </form>
+        <div class="access-help">کلید خصوصی فقط هنگام ثبت سفارش نمایش داده می‌شود و قابل بازیابی توسط مدیریت نیست. آن را با کسی به اشتراک نگذار.</div>
+        <div id="accessNotice" class="notice" role="status" hidden></div>
+      </div>
+
+      <div id="customerWorkspace" class="workspace-grid" hidden>
+        <div class="panel workspace-main">
+          <div class="workspace-title"><div><p class="eyebrow">PROJECT CONVERSATION</p><h3>گفتگوی سفارش <span id="workspaceCode"></span></h3></div><span class="live-dot">فضای خصوصی</span></div>
+          <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+          <form id="chatForm" class="chat-form">
+            <textarea id="chatText" rows="2" maxlength="5000" placeholder="پیام خود را بنویسید…"></textarea>
+            <div class="chat-actions">
+              <label class="file-button">پیوست فایل<input id="chatFiles" type="file" multiple accept="image/*,.pdf,.zip,.ai,.eps,.psd,.svg,.doc,.docx,.ppt,.pptx,.xls,.xlsx"></label>
+              <span id="chatFileNames" class="muted"></span>
+              <button type="submit" class="primary-button" id="sendMessage">ارسال پیام <span>↗</span></button>
+            </div>
+          </form>
+          <div id="chatNotice" class="notice" role="status" hidden></div>
+        </div>
+        <aside class="panel project-side">
+          <p class="eyebrow">PROJECT STATUS</p><h3>وضعیت پروژه</h3>
+          <div id="workspaceTimeline" class="timeline mini-timeline"></div>
+          <div class="side-divider"></div>
+          <p class="eyebrow">PAYMENT & DELIVERY</p><h3>پرداخت و تحویل</h3>
+          <div class="payment-state" id="paymentState"></div>
+          <label class="receipt-box" id="receiptBox">ارسال تصویر رسید پرداخت<input id="receiptFile" type="file" accept="image/*,.pdf"></label>
+          <button class="primary-button full-button" id="sendReceipt" type="button">ارسال رسید برای بررسی</button>
+          <div id="deliveryBox" class="delivery-box"></div>
+          <div id="receiptNotice" class="notice" role="status" hidden></div>
+          <div class="side-divider"></div>
+          <button type="button" class="text-button" id="closeWorkspace">خروج از فضای پروژه</button>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section admin-section" id="admin">
+      <div class="section-heading">
+        <div><p class="eyebrow">STUDIO CONTROL ROOM</p><h2>مدیریت سفارش‌ها</h2><p>این قسمت فقط برای مدیر خیال هنر قابل دسترسی است.</p></div>
+        <span class="heading-mark">04</span>
+      </div>
+      <div class="panel admin-panel">
+        <div class="admin-gate" id="adminGate">
+          <div><b>ورود مدیر لازم است</b><p>ابتدا از پنل مدیریت سایت وارد شو؛ سپس به این صفحه برگرد.</p></div>
+          <a class="secondary-button" href="./index.html#login">ورود به مدیریت سایت <span>↗</span></a>
+        </div>
+        <div id="adminApp" hidden>
+          <div class="admin-tabs"><button type="button" class="admin-tab active" data-admin-tab="orders">سفارش‌ها</button><button type="button" class="admin-tab" data-admin-tab="prices">تنظیم قیمت‌ها</button></div>
+          <div id="adminOrdersPane">
+            <div class="admin-layout">
+              <div><div class="admin-list-head"><b>فهرست سفارش‌ها</b><button type="button" class="text-button" id="refreshOrders">به‌روزرسانی ↻</button></div><div id="adminOrders" class="admin-orders"></div></div>
+              <div id="adminDetail" class="admin-detail"><div class="empty-state">برای مشاهده جزئیات، یک سفارش را انتخاب کن.</div></div>
+            </div>
+          </div>
+          <div id="adminPricesPane" hidden>
+            <div class="price-editor"><div><h3>تعرفه خدمات</h3><p class="muted">قیمت‌های پایه بر حسب تومان هستند. با ذخیره، تخمین‌های فرم به‌روزرسانی می‌شوند.</p></div><div id="pricingFields" class="pricing-fields"></div><button type="button" class="primary-button" id="savePrices">ذخیره تنظیمات قیمت <span>←</span></button><div id="pricesNotice" class="notice" role="status" hidden></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer"><a href="./index.html#top">خیال هنر</a><span>طراحی با معنا، از ایده تا اجرا.</span><small>© Khial Honar Studio</small></footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./orders.js?v=1.0"></script>
+</body>
+</html>
