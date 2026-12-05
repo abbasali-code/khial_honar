@@ -750,9 +750,9 @@ function renderAdminDetail(result) {
   });
   box.appendChild(replyForm);
 }
-function priceInput(kind, key, prop, value, step) {
+function priceInput(kind, key, prop, value, step, label) {
   const field = create("label", "field price-input-field");
-  field.appendChild(create("span", "", prop === "base" ? key : prop === "price" ? key : key));
+  field.appendChild(create("span", "", label || key));
   const input = document.createElement("input");
   input.type = "number";
   input.min = "0";
@@ -773,7 +773,7 @@ function renderPricingFields(pricing) {
   const serviceGrid = create("div", "pricing-grid");
   Object.keys(pricing.services || {}).forEach(key => {
     const item = pricing.services[key];
-    serviceGrid.appendChild(priceInput("service", key, "base", item.base, "1000"));
+    serviceGrid.appendChild(priceInput("service", key, "base", item.base, "1000", item.label || key));
   });
   services.appendChild(serviceGrid);
   box.appendChild(services);
@@ -782,7 +782,7 @@ function renderPricingFields(pricing) {
   const complexityGrid = create("div", "pricing-grid");
   ["simple", "medium", "complex"].forEach(key => {
     const item = pricing.complexity[key];
-    complexityGrid.appendChild(priceInput("complexity", key, "multiplier", item.multiplier, "0.05"));
+    complexityGrid.appendChild(priceInput("complexity", key, "multiplier", item.multiplier, "0.05", (item.label || complexityLabels[key]) + " · ضریب"));
   });
   complexities.appendChild(complexityGrid);
   box.appendChild(complexities);
@@ -791,14 +791,14 @@ function renderPricingFields(pricing) {
   const extraGrid = create("div", "pricing-grid");
   Object.keys(pricing.extras || {}).forEach(key => {
     const item = pricing.extras[key];
-    extraGrid.appendChild(priceInput("extra", key, "price", item.price, "1000"));
+    extraGrid.appendChild(priceInput("extra", key, "price", item.price, "1000", item.label || key));
   });
   extras.appendChild(extraGrid);
   box.appendChild(extras);
   const count = create("div", "price-section");
   count.appendChild(create("h4", "", "طرح‌های بیشتر"));
   const countGrid = create("div", "pricing-grid");
-  countGrid.appendChild(priceInput("concept", "extraConceptPrice", "price", pricing.extraConceptPrice, "1000"));
+  countGrid.appendChild(priceInput("concept", "extraConceptPrice", "price", pricing.extraConceptPrice, "1000", "هزینه هر طرح اضافه"));
   count.appendChild(countGrid);
   box.appendChild(count);
 }
