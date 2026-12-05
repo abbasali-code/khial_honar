@@ -750,19 +750,84 @@ function renderAdminDetail(result) {
   });
   box.appendChild(replyForm);
 }
+function priceInput(kind, key, prop, value, step) {
+  const field = create("label", "field price-input-field");
+  field.appendChild(create("span", "", prop === "base" ? key : prop === "price" ? key : key));
+  const input = document.createElement("input");
+  input.type = "number";
+  input.min = "0";
+  input.step = step || "1000";
+  input.value = value;
+  input.dataset.priceKind = kind;
+  input.dataset.priceKey = key;
+  input.dataset.priceProp = prop;
+  field.appendChild(input);
+  return field;
+}
+function renderPricingFields(pricing) {
+  const box = $("pricingFields");
+  box.innerHTML = "";
+  box.appendChild(create("p", "muted", "همه مبالغ بر حسب تومان هستند. قیمت نهایی هر سفارش پس از بررسی مدیر تأیید می‌شود."));
+  const services = create("div", "price-section");
+  services.appendChild(create("h4", "", "قیمت پایه خدمات"));
+  const serviceGrid = create("div", "pricing-grid");
+  Object.keys(pricing.services || {}).forEach(key => {
+    const item = pricing.services[key];
+    serviceGrid.appendChild(priceInput("service", key, "base", item.base, "1000"));
+  });
+  services.appendChild(serviceGrid);
+  box.appendChild(services);
+  const complexities = create("div", "price-section");
+  complexities.appendChild(create("h4", "", "ضریب پیچیدگی طراحی"));
+  const complexityGrid = create("div", "pricing-grid");
+  ["simple", "medium", "complex"].forEach(key => {
+    const item = pricing.complexity[key];
+    complexityGrid.appendChild(priceInput("complexity", key, "multiplier", item.multiplier, "0.05"));
+  });
+  complexities.appendChild(complexityGrid);
+  box.appendChild(complexities);
+  const extras = create("div", "price-section");
+  extras.appendChild(create("h4", "", "امکانات اضافی"));
+  const extraGrid = create("div", "pricing-grid");
+  Object.keys(pricing.extras || {}).forEach(key => {
+    const item = pricing.extras[key];
+    extraGrid.appendChild(priceInput("extra", key, "price", item.price, "1000"));
+  });
+  extras.appendChild(extraGrid);
+  box.appendChild(extras);
+  const count = create("div", "price-section");
+  count.appendChild(create("h4", "", "طرح‌های بیشتر"));
+  const countGrid = create("div", "pricing-grid");
+  countGrid.appendChild(priceInput("concept", "extraConceptPrice", "price", pricing.extraConceptPrice, "1000"));
+  count.appendChild(countGrid);
+  box.appendChild(count);
+}
 async function loadAdminPrices() {
   const result = await api("prices", {});
   state.adminPricing = result.pricing;
-  $("pricingJson").value = JSON.stringify(result.pricing, null, 2);
+  renderPricingFields(result.pricing);
 }
 async function saveAdminPrices() {
   const button = $("savePrices");
   button.disabled = true;
   notice("pricesNotice", "");
   try {
-    const pricing = JSON.parse($("pricingJson").value);
+    const pricing = JSON.parse(JSON.stringify(state.adminPricing));
+    $("pricingFields").querySelectorAll("input[data-price-kind]").forEach(input => {
+      const kind = input.dataset.priceKind;
+      const key = input.dataset.priceKey;
+      const prop = input.dataset.priceProp;
+      const value = Number(input.value);
+      if (!Number.isFinite(value) || value < 0) throw new Error("همه قیمت‌ها و ضرایب باید عدد معتبر و غیرمنفی باشند.");
+      if (kind === "service") pricing.services[key].base = Math.round(value);
+      else if (kind === "complexity") pricing.complexity[key].multiplier = value;
+      else if (kind === "extra") pricing.extras[key].price = Math.round(value);
+      else if (kind === "concept") pricing.extraConceptPrice = Math.round(value);
+    });
     await api("admin_save_prices", { pricing }, true);
+    state.adminPricing = pricing;
     state.pricing = pricing;
+    renderPricingFields(pricing);
     renderServiceOptions();
     renderExtras();
     updateEstimate();
