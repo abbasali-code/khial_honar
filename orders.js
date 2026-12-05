@@ -269,13 +269,28 @@ async function handleSubmit(event) {
     concepts: Number(data.get("concepts")),
     extras: data.getAll("extras").map(String)
   };
+  let result;
   try {
-    const result = await api("submit", payload);
-    saveOrder({ tracking_code: result.tracking_code, access_key: result.access_key });
-    showOrderReceipt(result);
-    $("workspaceCode").textContent = result.tracking_code;
-    const files = state.referenceFiles.slice(0, 8);
-    if (files.length) {
+    result = await api("submit", payload);
+  } catch (error) {
+    notice("formNotice", error.message, true);
+    toast(error.message);
+    button.disabled = false;
+    return;
+  }
+  saveOrder({ tracking_code: result.tracking_code, access_key: result.access_key });
+  showOrderReceipt(result);
+  $("workspaceCode").textContent = result.tracking_code;
+  const files = state.referenceFiles.slice(0, 8);
+  $("orderForm").reset();
+  state.referenceFiles = [];
+  $("referenceFiles").value = "";
+  renderReferenceFiles();
+  updateEstimate();
+  button.disabled = false;
+
+  if (files.length) {
+    try {
       const attachments = [];
       for (const file of files) attachments.push(await uploadCustomerFile(file, "reference"));
       await api("send_message", {
@@ -284,20 +299,17 @@ async function handleSubmit(event) {
         body: "فایل‌های مرجع سفارش پیوست شدند.",
         attachments
       });
+    } catch (error) {
+      const warning = create("p", "muted", "سفارش ثبت شده است، اما بارگذاری بعضی فایل‌های مرجع انجام نشد. آن‌ها را می‌توانی از بخش گفتگو دوباره ارسال کنی. " + error.message);
+      $("formNotice").appendChild(warning);
     }
-    $("orderForm").reset();
-    state.referenceFiles = [];
-    $("referenceFiles").value = "";
-    renderReferenceFiles();
-    updateEstimate();
+  }
+  try {
     await enterWorkspace(false);
     toast("سفارش ثبت شد و فضای اختصاصی پروژه ایجاد شد.");
     location.hash = "#workspace";
   } catch (error) {
-    notice("formNotice", error.message, true);
-    toast(error.message);
-  } finally {
-    button.disabled = false;
+    notice("accessNotice", "سفارش ثبت شده است. کد و کلید خصوصی بالا را نگه دار و از بخش گفتگو دوباره وارد شو. " + error.message, true);
   }
 }
 function renderReferenceFiles() {
@@ -369,10 +381,11 @@ async function handleAccess(event) {
     access_key: $("accessKey").value.trim()
   };
   try {
-    saveOrder(order);
+    state.activeOrder = order;
     await enterWorkspace(true);
   } catch (error) {
     state.activeOrder = null;
+    sessionStorage.removeItem("khial_order_access");
     notice("accessNotice", error.message, true);
   } finally {
     button.disabled = false;
@@ -385,6 +398,7 @@ async function enterWorkspace(showErrors) {
   const detail = await api("track", { tracking_code: order.tracking_code });
   const result = await api("messages", order);
   state.messages = result.messages || [];
+  sessionStorage.setItem("khial_order_access", JSON.stringify(order));
   $("customerWorkspace").hidden = false;
   $("accessPanel").hidden = true;
   $("workspaceCode").textContent = order.tracking_code;
