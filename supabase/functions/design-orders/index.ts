@@ -463,25 +463,40 @@ async function adminAction(action: string, input: any, origin: string, request: 
     if (!pricing || typeof pricing !== "object" || !pricing.services || !pricing.complexity || !pricing.extras) {
       throw fail("ساختار قیمت‌ها معتبر نیست.");
     }
-    for (const key of Object.keys(pricing.services)) {
+    const allowedServices = ["logo", "logotype", "typography", "brand_identity", "poster", "social", "other"];
+    if (allowedServices.some(key => !pricing.services[key]) ||
+        Object.keys(pricing.services).some(key => allowedServices.indexOf(key) < 0)) {
+      throw fail("فهرست خدمات باید شامل همه خدمات تعریف‌شده باشد.");
+    }
+    for (const key of allowedServices) {
       const item = pricing.services[key];
-      if (!item || !Number.isFinite(Number(item.base)) || Number(item.base) < 0) throw fail("یکی از قیمت‌های پایه معتبر نیست.");
+      if (!item || !Number.isFinite(Number(item.base)) || Number(item.base) < 0 || Number(item.base) > 1000000000) {
+        throw fail("یکی از قیمت‌های پایه معتبر نیست.");
+      }
       item.base = Math.round(Number(item.base));
       item.label = String(item.label || key).slice(0, 80);
     }
     for (const key of Object.keys(pricing.extras)) {
       const item = pricing.extras[key];
-      if (!item || !Number.isFinite(Number(item.price)) || Number(item.price) < 0) throw fail("یکی از قیمت‌های امکانات اضافی معتبر نیست.");
+      if (!item || !Number.isFinite(Number(item.price)) || Number(item.price) < 0 || Number(item.price) > 1000000000) {
+        throw fail("یکی از قیمت‌های امکانات اضافی معتبر نیست.");
+      }
       item.price = Math.round(Number(item.price));
       item.label = String(item.label || key).slice(0, 80);
     }
     for (const key of ["simple", "medium", "complex"]) {
       const item = pricing.complexity[key];
-      if (!item || !Number.isFinite(Number(item.multiplier)) || Number(item.multiplier) < 0.1 || Number(item.multiplier) > 5) throw fail("ضریب پیچیدگی باید بین ۰٫۱ تا ۵ باشد.");
+      if (!item || !Number.isFinite(Number(item.multiplier)) || Number(item.multiplier) < 0.1 || Number(item.multiplier) > 5) {
+        throw fail("ضریب پیچیدگی باید بین ۰٫۱ تا ۵ باشد.");
+      }
       item.multiplier = Number(item.multiplier);
       item.label = String(item.label || key).slice(0, 40);
     }
-    pricing.extraConceptPrice = Math.round(Number(pricing.extraConceptPrice || 0));
+    const extraConceptPrice = Number(pricing.extraConceptPrice || 0);
+    if (!Number.isFinite(extraConceptPrice) || extraConceptPrice < 0 || extraConceptPrice > 1000000000) {
+      throw fail("هزینه طرح اضافه معتبر نیست.");
+    }
+    pricing.extraConceptPrice = Math.round(extraConceptPrice);
     pricing.currency = "تومان";
     await db("/rest/v1/design_order_settings?id=eq.true", "PATCH", { pricing, updated_at: new Date().toISOString() });
     return { ok: true };
