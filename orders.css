@@ -213,3 +213,9 @@ button{cursor:pointer}
 .price-input-field>span{font-size:11px}
 .price-input-field input{background:#fff}
 @media(max-width:650px){.pricing-grid{grid-template-columns:1fr}}
+
+.admin-project-actions{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.danger-button{border:1px solid #dba7b6;background:#b94a6811;color:#98405b;border-radius:10px;padding:9px 14px;font-size:11px;cursor:pointer}
+.danger-button:hover{background:#b94a6820}
+.danger-button:disabled,.secondary-button:disabled{opacity:.55;cursor:not-allowed}
+.workspace-closed-notice{margin:0 0 12px;background:#9274cf13;border-color:#c9b8e4;color:#624889}
