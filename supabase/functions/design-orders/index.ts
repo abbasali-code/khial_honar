@@ -43,6 +43,17 @@ function safeFileName(name: string) {
   const clean = String(name || "file").normalize("NFKC").replace(/[^\p{L}\p{N}._-]+/gu, "_").replace(/^\.+/, "").slice(-90);
   return clean || "file";
 }
+function safeStorageFileName(name: string) {
+  const clean = String(name || "file")
+    .normalize("NFKC")
+    .replace(/[۰-۹]/g, digit => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+    .replace(/[٠-٩]/g, digit => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+    .replace(/[^A-Za-z0-9._-]+/g, "_")
+    .replace(/_+/g, "_")
+    .replace(/^[._-]+/, "")
+    .slice(-90);
+  return clean || "file";
+}
 function randomHex(bytes: number) {
   const value = new Uint8Array(bytes);
   crypto.getRandomValues(value);
@@ -296,7 +307,7 @@ async function publicAction(action: string, input: any) {
     if (["reference", "chat", "receipt"].indexOf(kind) < 0) throw fail("نوع فایل معتبر نیست.");
     const size = Number(input.size || 0);
     if (!Number.isFinite(size) || size <= 0 || size > 40 * 1024 * 1024) throw fail("حجم فایل باید کمتر از ۴۰ مگابایت باشد.");
-    const fileName = safeFileName(input.name);
+    const fileName = safeStorageFileName(input.name);
     const path = "orders/" + order.id + "/customer/" + kind + "/" + crypto.randomUUID() + "-" + fileName;
     return await signUpload(path);
   }
@@ -436,7 +447,7 @@ async function adminAction(action: string, input: any, origin: string, request: 
     if (!rows || !rows.length) throw fail("سفارش پیدا نشد.", 404);
     const size = Number(input.size || 0);
     if (!Number.isFinite(size) || size <= 0 || size > 40 * 1024 * 1024) throw fail("حجم فایل باید کمتر از ۴۰ مگابایت باشد.");
-    const path = "orders/" + id + "/delivery/" + crypto.randomUUID() + "-" + safeFileName(input.name);
+    const path = "orders/" + id + "/delivery/" + crypto.randomUUID() + "-" + safeStorageFileName(input.name);
     return await signUpload(path);
   }
 
