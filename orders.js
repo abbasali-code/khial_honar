@@ -457,7 +457,7 @@ function renderWorkspaceSide(order) {
   if (order.payment_confirmed && order.delivery_unlocked) {
     const deliveredFiles = [];
     state.messages.forEach(message => (message.attachments || []).forEach(file => {
-      if (file.name && file.url && !file.locked) deliveredFiles.push(file);
+      if (file.is_delivery && file.name && file.url && !file.locked) deliveredFiles.push(file);
     }));
     if (deliveredFiles.length) {
       deliveredFiles.forEach(file => {
