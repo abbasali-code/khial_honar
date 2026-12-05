@@ -180,12 +180,12 @@ async function readMessages(order: any, adminView = false) {
       const filePath = String(file.path || "");
       const isDelivery = filePath.startsWith("orders/" + order.id + "/delivery/");
       if (isDelivery && !adminView && !(order.payment_confirmed && order.delivery_unlocked)) {
-        attachments.push({ name: file.name || "فایل نهایی", mime: file.mime || "", size: file.size || 0, locked: true, url: "" });
+        attachments.push({ name: file.name || "فایل نهایی", mime: file.mime || "", size: file.size || 0, locked: true, is_delivery: true, url: "" });
         continue;
       }
       let url = "";
       try { url = await signDownload(filePath, 240); } catch {}
-      attachments.push({ name: file.name || "فایل پیوست", mime: file.mime || "", size: file.size || 0, locked: false, url });
+      attachments.push({ name: file.name || "فایل پیوست", mime: file.mime || "", size: file.size || 0, locked: false, is_delivery: isDelivery, url });
     }
     output.push({
       id: row.id,
