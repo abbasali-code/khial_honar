@@ -358,7 +358,7 @@ function renderTrackResult(order) {
   box.hidden = false;
   const summary = create("div", "track-summary");
   const heading = create("h3", "", order.brand_name || "سفارش خیال هنر");
-  const pill = create("span", "status-pill", order.status_label || "در جریان");
+  const pill = create("span", "status-pill", (order.status_label || "در جریان") + (order.closed_at ? " · پروژه بسته شده" : ""));
   summary.append(heading, pill);
   const meta = create("p", "muted", "کد " + order.tracking_code + " · ثبت " + formatDate(order.created_at) + " · زمان درخواستی " + formatMoney(order.deadline_days) + " روز");
   const timeline = create("div", "timeline");
@@ -446,12 +446,19 @@ function renderWorkspaceSide(order) {
     completed: "تکمیل شده"
   };
   renderTimeline($("workspaceTimeline"), order.status, order.status_events, true);
+  const closed = !!order.closed_at;
+  $("workspaceClosedNotice").hidden = !closed;
+  $("chatText").disabled = closed;
+  $("chatFiles").disabled = closed;
+  $("sendMessage").disabled = closed;
   const payment = $("paymentState");
   payment.textContent = order.payment_confirmed
     ? "رسید پرداخت توسط مدیریت تأیید شده است. فایل نهایی در صورت بارگذاری قابل دریافت خواهد بود."
     : "هنوز پرداخت سفارش توسط مدیریت تأیید نشده است. ارسال رسید به‌تنهایی دسترسی فایل نهایی را باز نمی‌کند.";
-  $("receiptBox").hidden = !!order.payment_confirmed;
-  $("sendReceipt").hidden = !!order.payment_confirmed;
+  $("receiptBox").hidden = !!order.payment_confirmed || closed;
+  $("sendReceipt").hidden = !!order.payment_confirmed || closed;
+  $("receiptFile").disabled = closed;
+  $("sendReceipt").disabled = closed;
   const delivery = $("deliveryBox");
   delivery.innerHTML = "";
   if (order.payment_confirmed && order.delivery_unlocked) {
@@ -584,7 +591,7 @@ function renderAdminOrders() {
     button.appendChild(create("b", "", order.brand_name + " · " + order.customer_name));
     button.appendChild(create("small", "", order.tracking_code + " · " + formatDate(order.created_at)));
     const meta = create("div", "admin-order-meta");
-    meta.append(create("small", "", (STATUSES.find(item => item[0] === order.status) || ["", "در جریان"])[1]), create("small", "", formatMoney(order.estimate_max) + " تومان"));
+    meta.append(create("small", "", order.closed_at ? "پروژه بسته شده" : (STATUSES.find(item => item[0] === order.status) || ["", "در جریان"])[1]), create("small", "", formatMoney(order.estimate_max) + " تومان"));
     button.appendChild(meta);
     button.addEventListener("click", () => loadAdminDetail(order.id));
     box.appendChild(button);
@@ -609,6 +616,41 @@ function renderAdminDetail(result) {
   const box = $("adminDetail");
   box.innerHTML = "";
   box.appendChild(create("h3", "", order.brand_name + " · " + order.tracking_code));
+  const projectActions = create("div", "admin-project-actions");
+  const closeProject = create("button", "secondary-button", order.closed_at ? "بازکردن پروژه" : "بستن پروژه");
+  closeProject.type = "button";
+  closeProject.addEventListener("click", async () => {
+    closeProject.disabled = true;
+    try {
+      await api("admin_set_closed", { order_id: order.id, closed: !order.closed_at }, true);
+      toast(order.closed_at ? "پروژه دوباره فعال شد." : "پروژه بسته شد.");
+      await loadAdmin();
+      await loadAdminDetail(order.id);
+    } catch (error) {
+      toast(error.message);
+      closeProject.disabled = false;
+    }
+  });
+  const deleteProject = create("button", "danger-button", "حذف دائمی پروژه");
+  deleteProject.type = "button";
+  deleteProject.addEventListener("click", async () => {
+    const confirmed = window.confirm("پروژه «" + order.brand_name + "» با کد " + order.tracking_code + " و تمام پیام‌ها، سوابق و فایل‌های آن برای همیشه حذف شود؟ این کار قابل بازگشت نیست.");
+    if (!confirmed) return;
+    deleteProject.disabled = true;
+    try {
+      const result = await api("admin_delete_order", { order_id: order.id }, true);
+      state.adminOrderId = null;
+      await loadAdmin();
+      $("adminDetail").innerHTML = "";
+      $("adminDetail").appendChild(create("div", "empty-state", "پروژه و " + formatMoney(result.deleted_files || 0) + " فایل مرتبط حذف شدند."));
+      toast("پروژه و فایل‌های آن حذف شدند.");
+    } catch (error) {
+      toast(error.message);
+      deleteProject.disabled = false;
+    }
+  });
+  projectActions.append(closeProject, deleteProject);
+  box.appendChild(projectActions);
   const data = create("div", "admin-data");
   const items = [
     ["مشتری", order.customer_name], ["راه ارتباطی", order.contact],
@@ -636,6 +678,7 @@ function renderAdminDetail(result) {
     statusSelect.appendChild(option);
   });
   statusSelect.value = order.status;
+  statusSelect.disabled = !!order.closed_at;
   statusField.appendChild(statusSelect);
   const priceField = create("label", "field");
   priceField.appendChild(create("span", "", "قیمت نهایی (تومان)"));
@@ -644,18 +687,21 @@ function renderAdminDetail(result) {
   priceInput.type = "number";
   priceInput.min = "0";
   priceInput.value = order.final_price == null ? "" : order.final_price;
+  priceInput.disabled = !!order.closed_at;
   priceField.appendChild(priceInput);
   const noteField = create("label", "field");
   noteField.appendChild(create("span", "", "یادداشت یا توضیح برای مشتری"));
   const noteInput = document.createElement("input");
   noteInput.id = "adminStatusNote";
   noteInput.placeholder = "اختیاری";
+  noteInput.disabled = !!order.closed_at;
   noteField.appendChild(noteInput);
   controls.append(statusField, priceField, noteField);
   box.appendChild(controls);
   const actions = create("div", "admin-control-actions");
   const save = create("button", "primary-button", "ذخیره وضعیت و قیمت");
   save.type = "button";
+  save.disabled = !!order.closed_at;
   save.addEventListener("click", async () => {
     save.disabled = true;
     try {
@@ -686,7 +732,7 @@ function renderAdminDetail(result) {
   }
   const confirm = create("button", "secondary-button", order.payment_confirmed ? "پرداخت تأیید شده" : "تأیید پرداخت و آزادسازی تحویل");
   confirm.type = "button";
-  confirm.disabled = !!order.payment_confirmed || !order.payment_receipt_path;
+  confirm.disabled = !!order.payment_confirmed || !order.payment_receipt_path || !!order.closed_at;
   confirm.addEventListener("click", async () => {
     confirm.disabled = true;
     try {
@@ -704,9 +750,11 @@ function renderAdminDetail(result) {
   const uploadInput = document.createElement("input");
   uploadInput.type = "file";
   uploadInput.multiple = true;
+  uploadInput.disabled = !!order.closed_at;
   uploadInput.accept = "image/*,.pdf,.zip,.ai,.eps,.psd,.svg,.doc,.docx,.ppt,.pptx,.xls,.xlsx";
   const uploadButton = create("button", "primary-button", "بارگذاری و افزودن به تحویل");
   uploadButton.type = "button";
+  uploadButton.disabled = !!order.closed_at;
   uploadButton.addEventListener("click", async () => {
     const files = Array.from(uploadInput.files || []);
     if (!files.length) { toast("فایل تحویل را انتخاب کن."); return; }
@@ -747,8 +795,10 @@ function renderAdminDetail(result) {
   const replyInput = document.createElement("input");
   replyInput.placeholder = "پاسخ به مشتری…";
   replyInput.maxLength = 5000;
+  replyInput.disabled = !!order.closed_at;
   const replyButton = create("button", "primary-button", "ارسال پاسخ");
   replyButton.type = "submit";
+  replyButton.disabled = !!order.closed_at;
   replyForm.append(replyInput, replyButton);
   replyForm.addEventListener("submit", async event => {
     event.preventDefault();
