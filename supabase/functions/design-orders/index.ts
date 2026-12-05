@@ -92,7 +92,7 @@ async function signUpload(path: string) {
     expiresIn: 7200
   };
 }
-async function signDownload(path: string, expiresIn = 300) {
+async function signDownload(path: string, expiresIn = 300, forceDownload = false) {
   const url = PROJECT_URL + "/storage/v1/object/sign/" + BUCKET + "/" + encodedPath(path);
   const result = await fetch(url, {
     method: "POST",
@@ -105,7 +105,8 @@ async function signDownload(path: string, expiresIn = 300) {
   if (!result.ok) throw fail(data && data.message || "ساخت لینک امن دریافت فایل انجام نشد.", result.status || 500);
   const signed = data && (data.signedURL || data.signedUrl);
   if (!signed) throw fail("لینک دریافت فایل ساخته نشد.", 500);
-  return signed.startsWith("http") ? signed : PROJECT_URL + "/storage/v1" + (signed.startsWith("/") ? signed : "/" + signed);
+  const fullUrl = signed.startsWith("http") ? signed : PROJECT_URL + "/storage/v1" + (signed.startsWith("/") ? signed : "/" + signed);
+  return forceDownload ? fullUrl + (fullUrl.indexOf("?") >= 0 ? "&" : "?") + "download=1" : fullUrl;
 }
 async function getOrderByCode(code: string) {
   const safe = String(code || "").trim().toUpperCase();
@@ -184,7 +185,7 @@ async function readMessages(order: any, adminView = false) {
         continue;
       }
       let url = "";
-      try { url = await signDownload(filePath, 240); } catch {}
+      try { url = await signDownload(filePath, 240, isDelivery); } catch {}
       attachments.push({ name: file.name || "فایل پیوست", mime: file.mime || "", size: file.size || 0, locked: false, is_delivery: isDelivery, url });
     }
     output.push({
@@ -349,7 +350,7 @@ async function publicAction(action: string, input: any) {
     const path = String(input.path || "");
     const paths = Array.isArray(order.delivery_paths) ? order.delivery_paths : [];
     if (paths.indexOf(path) < 0 || !path.startsWith("orders/" + order.id + "/delivery/")) throw fail("این فایل برای سفارش شما ثبت نشده است.", 403);
-    return { url: await signDownload(path, 300) };
+    return { url: await signDownload(path, 300, true) };
   }
 
   throw fail("عملیات شناخته‌شده نیست.", 404);
@@ -370,12 +371,12 @@ async function adminAction(action: string, input: any, origin: string, request: 
     const messages = await readMessages(order, true);
     let receipt_url = "";
     if (order.payment_receipt_path) {
-      try { receipt_url = await signDownload(order.payment_receipt_path, 300); } catch {}
+      try { receipt_url = await signDownload(order.payment_receipt_path, 300, true); } catch {}
     }
     const delivery = [];
     for (const path of (Array.isArray(order.delivery_paths) ? order.delivery_paths : [])) {
       let url = "";
-      try { url = await signDownload(path, 300); } catch {}
+      try { url = await signDownload(path, 300, true); } catch {}
       delivery.push({ path, name: path.split("/").pop(), url });
     }
     return { order: { ...order, receipt_url }, messages, delivery };
